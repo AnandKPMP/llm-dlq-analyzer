@@ -20,13 +20,16 @@ def llm_call(prompt: str, system_prompt: str = "", model="claude-sonnet-5-5", te
     """
     client = Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
     messages = [{"role": "user", "content": prompt}]
-    response = client.messages.create(
-        model=model,
-        max_tokens=4096,
-        temperature=temperature,
-        system=system_prompt,
-        messages=messages,
-    )
+    # temperature is not supported on claude-sonnet-5-5 and newer models
+    create_kwargs: dict = {
+        "model": model,
+        "max_tokens": 4096,
+        "system": system_prompt,
+        "messages": messages,
+    }
+    if "sonnet-5" not in model and "haiku-5" not in model and "opus-5" not in model and "fable" not in model:
+        create_kwargs["temperature"] = temperature
+    response = client.messages.create(**create_kwargs)
     return "".join(block.text for block in response.content if block.type == "text")
 
 
