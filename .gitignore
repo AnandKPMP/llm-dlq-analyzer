@@ -1,0 +1,7 @@
+.env
+*.pyc
+__pycache__/
+dlq_inbox/*.json
+dlq_processed/
+dlq_reports/
+.DS_Store
